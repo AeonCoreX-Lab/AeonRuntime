@@ -1,11 +1,16 @@
 package com.aeoncorex.aeonruntime.os
 
+import android.content.Context
 import com.aeoncorex.aeonruntime.executor.CommandExecutor
 import com.aeoncorex.aeonruntime.executor.ExecutionResult
 import com.aeoncorex.aeonruntime.filesystem.VirtualFileSystem
 import com.aeoncorex.aeonruntime.os.chroot.ChrootRunner
 import com.aeoncorex.aeonruntime.os.distro.Distro
 import com.aeoncorex.aeonruntime.os.distro.DistroSetupState
+import com.aeoncorex.aeonruntime.os.engine.AndroidProbeEnvironment
+import com.aeoncorex.aeonruntime.os.engine.EnginePolicy
+import com.aeoncorex.aeonruntime.os.engine.EngineProber
+import com.aeoncorex.aeonruntime.os.engine.EngineReport
 import com.aeoncorex.aeonruntime.os.gui.DesktopSession
 import com.aeoncorex.aeonruntime.os.proot.ProotRunner
 import com.aeoncorex.aeonruntime.os.registry.DistroRegistry
@@ -101,6 +106,26 @@ class OsEnvironment internal constructor(
             )
         }
     }
+
+    // ── Engine probing ────────────────────────────────────────────────────
+
+    /**
+     * Reports which execution engines can run on this device and which to prefer. Nothing is started.
+     *
+     * The report lists every engine's verdict (including UML and QEMU prerequisites, which have no engine
+     * implementation yet) and an ordered [EngineReport.plan] of engines that exist in this SDK version.
+     * Call it from a coroutine: it may block briefly on the root check.
+     *
+     * Note: [executionMode] is unchanged and still decides what `setupDistro` and `execute` use.
+     */
+    suspend fun probeEngines(
+        context: Context,
+        policy: EnginePolicy = EnginePolicy.Default,
+    ): EngineReport = EngineProber(
+        env = AndroidProbeEnvironment(context),
+        probes = EngineProber.defaultProbes(prootPresent = { executor.hasBundledBinary("proot") }),
+        policy = policy,
+    ).probeAll()
 
     // ── Setup ─────────────────────────────────────────────────────────────
 

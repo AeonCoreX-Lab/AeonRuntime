@@ -12,7 +12,7 @@ implemented.
 | `:os` | `aeonruntime-os` | `com.aeoncorex.aeonruntime.os` | Linux distributions: PRoot and chroot runners, VNC desktop, Compose components |
 | `:terminal-view` | `aeonruntime-terminal` | `com.aeoncorex.aeonruntime.terminal` | `TerminalView` widget |
 | `:shizuku` | `aeonruntime-shizuku` | `com.aeoncorex.aeonruntime.shizuku` | Optional elevated execution via Shizuku |
-| `:bootstrap-arm64` / `-arm` / `-x86_64` / `-x86` | `aeonruntime-bootstrap-<abi>` | `com.aeoncorex.aeonruntime.bootstrap` | Per-ABI bootstrap payload (download at build time) |
+| `:bootstrap-arm64` / `-arm` / `-x86_64` / `-x86` | `aeonruntime-bootstrap-<abi>` | `com.aeoncorex.aeonruntime.bootstrap` | Per-ABI bootstrap payload (download at build time; the default source is built for `com.termux`, so it matches other apps only if you supply your own, see [universal runtime](architecture/universal-runtime.md)) |
 | `:sample` | – | `com.aeoncorex.aeonruntime.sample` | Demo app (not published) |
 | `build-logic` | – | `com.aeoncorex.aeonruntime.buildlogic` | Gradle plugins `com.aeoncorex.aeonruntime.bootstrap-fetch`, `aeonruntime.bootstrap-module` |
 
@@ -32,6 +32,10 @@ Only modules that exist as Gradle modules are listed. There are no modules for Q
 | `initializer` | `AeonRuntimeInitializer` (AndroidX Startup) |
 | `utils` | `NativeUtils` (JNI), `RuntimeLogger`, `ArchUtils`, `FileUtils`, extensions |
 | `os` | `RootUtils` (root detection). Note: shares its package name with `:os` (split package, see known issues) |
+
+`:os` adds `os.engine` (engine kinds, capability model, device probes, planner; see
+[`architecture/vm-engines.md`](architecture/vm-engines.md)), `os.proot`, `os.chroot`, `os.distro`, `os.gui`,
+`os.registry` and `os.settings`.
 
 ## On-disk layout
 
@@ -62,7 +66,9 @@ a device); it is listed as future work. `scripts/verify_jni.py` enforces the nam
 2. `BootstrapInstaller` reads that asset (or downloads at runtime), extracts it into the prefix, applies
    `SYMLINKS.txt`, sets permissions and writes `.aeonruntime_bootstrap_ok`.
 3. `VirtualFileSystem.buildEnv()` exports the environment, including upstream-named variables
-   (`TERMUX_PREFIX`, `TERMUX_HOME`, …) that Termux packages read.
+   (`TERMUX_PREFIX`, `TERMUX_HOME`, …) kept for compatibility. Note: termux-app 0.118 does not export those two
+   (it exports `PREFIX`, `HOME`, `TMPDIR`, `TERMUX_VERSION`, `TERMUX_APP__*`), so whether anything reads them is
+   unverified; see known issues B17.
 
 Producer and consumer paths must change together; `scripts/verify_repo.py` and the CI "bootstrap packaging"
 job check this.

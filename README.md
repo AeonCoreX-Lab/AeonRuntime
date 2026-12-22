@@ -79,6 +79,10 @@ See [`docs/architecture/execution-engines.md`](docs/architecture/execution-engin
   bootstrap is built for `/data/data/com.termux/files/usr`; for any other app that prefix does not match
   (`BootstrapInstaller` logs a warning). Build a bootstrap for your own `applicationId` with
   [`bootstrap-builder`](bootstrap-builder/README.md).
+  **The `bootstrap-<abi>` modules fetch the upstream bootstrap by default, so they are not drop-in for other
+  apps** until you point them at a bootstrap built for your package. Distro mode (`:os`) does not depend on the
+  host package name. A long-term plan for making the runtime usable by any app is in
+  [`docs/architecture/universal-runtime.md`](docs/architecture/universal-runtime.md).
 - Root is optional. Shizuku is optional. Neither is assumed.
 
 ---
@@ -123,6 +127,7 @@ dependencies {
     implementation("com.aeoncorex:aeonruntime-os:1.0.0")
     implementation("com.aeoncorex:aeonruntime-terminal:1.0.0")
     implementation("com.aeoncorex:aeonruntime-shizuku:1.0.0")
+    // only useful together with a bootstrap built for your applicationId (see Android compatibility)
     implementation("com.aeoncorex:aeonruntime-bootstrap-arm64:1.0.0")
 }
 ```
@@ -208,7 +213,8 @@ Everything below is **planned, not implemented**.
 1. **Engine abstraction.** A common lifecycle for execution engines. A documented migration plan exists;
    no interface has been added because the current PRoot/chroot runners are distro-centric.
    → [`docs/architecture/execution-engines.md`](docs/architecture/execution-engines.md)
-2. **QEMU and UML engines**, each with explicit capability and isolation documentation.
+2. **QEMU and UML engines**, each with explicit capability and isolation documentation. Analysis and a
+   proposed `:os` redesign: [`docs/architecture/vm-engines.md`](docs/architecture/vm-engines.md).
 3. **Local AI subsystem** (separate, optional module): model storage and lifecycle, CPU inference first,
    optional GPU/NPU bridges only where verified on real hardware. Candidates: llama.cpp, ONNX Runtime,
    MLC LLM, ExecuTorch. → [`docs/architecture/local-ai.md`](docs/architecture/local-ai.md)
@@ -236,6 +242,6 @@ AeonRuntime builds on the work of others and keeps their attribution intact:
 - [PRoot](https://proot-me.github.io/) and [Shizuku](https://github.com/RikkaApps/Shizuku) are third-party
   projects used under their own licenses.
 
-Some identifiers deliberately keep their upstream "termux" spelling for compatibility
+Some identifiers deliberately keep their upstream "termux" spelling to avoid behaviour changes
 (`TERMUX_PREFIX`, `TERMUX_HOME`, `libtermux-exec.so`, `termux-packages` URLs). They are classified in
 [`docs/migration/RENAME_MAP.md`](docs/migration/RENAME_MAP.md) and enforced by `scripts/verify_repo.py`.

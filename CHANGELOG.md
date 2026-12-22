@@ -43,8 +43,16 @@ pre-release development version inherited from the project's former name; nothin
   `:sample`), runs `:os`/`:shizuku` unit tests, inspects exported JNI symbols of the built libraries for all
   four ABIs, and verifies the bootstrap asset path inside each bootstrap AAR.
 - Maven publication configuration for `:terminal-view` and `:shizuku` (previously none).
+- `:os` engine probing (`com.aeoncorex.aeonruntime.os.engine`, `OsEnvironment.probeEngines`): capability model, per-engine
+  device probes, and an ordered engine plan. UML and QEMU are probed for prerequisites only; there is no UML or QEMU
+  engine yet.
+- `engines/`: pipeline that builds the UML guest kernel for Android in GitHub Actions (pinned source commit, config
+  fragment, ELF verifier, manifest and source-offer generator) with unit tests. Configure step verified against the
+  real kernel tree; the NDK compile has not been run yet.
 - Documentation: architecture overview, execution-engine migration plan, local-AI design notes, integration
-  guide, build guide, contributing guide, migration report, known issues.
+  guide, build guide, contributing guide, migration report, known issues, and a universal-runtime design
+  proposal (how any app could use the runtime; not implemented), and a VM-engines analysis (UML, QEMU, GPU
+  acceleration; based on source snapshots of two other projects, no code reused).
 
 ### Fixed (pre-existing defects, kept in a separate commit from the rename)
 

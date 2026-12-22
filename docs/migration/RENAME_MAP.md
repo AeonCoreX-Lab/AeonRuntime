@@ -90,7 +90,7 @@ Theme `Theme.LibTermux` → `Theme.AeonRuntime`, app label, strings, palette (Ae
 
 | Reference | Why it stays |
 |---|---|
-| `TERMUX_PREFIX`, `TERMUX_HOME`, `TERMUX_VERSION`, `TERMUX_API_VERSION` environment variables | Read by Termux packages and scripts; renaming would break upstream binaries |
+| `TERMUX_PREFIX`, `TERMUX_HOME`, `TERMUX_VERSION`, `TERMUX_API_VERSION` environment variables | Kept unchanged to avoid a behaviour change in a migration. Not verified as required: termux-app 0.118 exports `PREFIX`, `HOME`, `TMPDIR`, `TERMUX_VERSION` and `TERMUX_APP__*`, but not `TERMUX_PREFIX`/`TERMUX_HOME`; whether any package reads them is unknown (`KNOWN_ISSUES.md`, B17) |
 | `lib/libtermux-exec.so` (`LD_PRELOAD`) | Upstream `termux-exec` library name |
 | `termux/termux-packages` (bootstrap releases, API URL, working directory names) | The upstream source of the bootstrap |
 | `termux/proot-distro` | Upstream rootfs releases |

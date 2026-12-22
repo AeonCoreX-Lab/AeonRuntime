@@ -282,10 +282,13 @@ ALLOWED_TERMUX_TOKENS: list[tuple[str, str]] = [
     (r"termux/proot-distro",                            "upstream proot-distro rootfs releases"),
     (r"termux-packages",                                "upstream termux-packages repository (working-dir / log text)"),
     (r"^termux-app$",                                   "upstream termux-app (referenced in a comment)"),
+    (r"^termux-(?:core|exec|app)$",                     "upstream Termux project/library names used in prose"),
+    (r"^uml4termux$",                                   "name of a third-party project cited in docs"),
+    (r"termux\.dev|github\.com/termux/",                "upstream Termux website and GitHub organisation (links)"),
     (r"libtermux-exec\.so",                             "upstream termux-exec preload library name"),
     (r"com\\?\.termux",                                    "upstream default package / prefix that bootstrap zips are built for"),
     (r"^termux_packages_ref$|^inputs\.termux_packages_ref$", "workflow input naming the upstream termux-packages ref"),
-    (r"^TermuxInstaller$",                              "upstream termux-app class named in a comment"),
+    (r"^Termux(?:Installer|Constants)$",                "upstream termux-app classes named in comments/docs"),
     (r"^termux$",                                       "bare lowercase word inside prose / quoted upstream name"),
 ]
 ALLOWED_RES = [(re.compile(p), why) for p, why in ALLOWED_TERMUX_TOKENS]

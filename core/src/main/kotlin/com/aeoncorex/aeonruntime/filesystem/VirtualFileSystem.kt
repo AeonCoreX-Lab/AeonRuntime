@@ -83,7 +83,13 @@ class VirtualFileSystem(context: Context, private val config: RuntimeConfig) {
         tmpDir.mkdirs()
     }
 
-    /** Build environment variables map for process execution — mirrors Termux exactly */
+    /**
+     * Build the environment variables map for process execution.
+     *
+     * Based on the environment Termux sets, but NOT identical to it: compared with termux-app 0.118 this
+     * additionally exports TERMUX_PREFIX/TERMUX_HOME, sets LD_LIBRARY_PATH (Termux removes it on Android 7+),
+     * adds extra PATH entries and fake TERMUX_VERSION/TERMUX_API_VERSION values. See docs/migration/KNOWN_ISSUES.md (B17).
+     */
     fun buildEnv(extra: Map<String, String> = emptyMap()): Map<String, String> {
         return buildMap {
             put("HOME",    homeDir.absolutePath)

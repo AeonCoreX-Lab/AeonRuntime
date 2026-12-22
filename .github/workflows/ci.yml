@@ -24,6 +24,12 @@ jobs:
       - name: JNI contract (Kotlin external funs <-> native Java_* symbols <-> CMake target)
         run: python3 scripts/verify_jni.py
 
+      - name: Engine pipeline scripts (artifact verifier, manifest generator)
+        run: python3 -m unittest discover -s engines -p 'test_*.py' -v
+
+      - name: Engine build script syntax
+        run: bash -n engines/uml/build-uml.sh
+
   # ── 2. Lint + unit tests for every module that has tests ──────────────────────────
   lint-and-test:
     name: Lint & Unit Tests
